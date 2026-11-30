@@ -99,7 +99,8 @@
       groups.forEach((n) => { const q = form.elements[n][0].closest('.q'); const v = !!form.elements[n].value; q.classList.toggle('invalid', !v); if (!v) { ok = false; first ||= form.elements[n][0]; } });
       $$('input:not([type=radio]):not([type=checkbox]),textarea', fs).forEach((el) => { if (el.name === 'website') return; let v = el.checkValidity(); if (el.name === 'phone') v = el.value.replace(/\D/g, '').length >= 10; el.classList.toggle('invalid', !v); if (!v) { ok = false; first ||= el; } });
       const c = $('input[type=checkbox]', fs); if (c && !c.checked) { ok = false; first ||= c; }
-      if (!ok) { status.textContent = first?.type === 'checkbox' ? 'Please confirm we can contact you.' : 'Please complete the highlighted fields.'; first?.focus({ preventScroll: false }); }
+      const why = { zip: 'Please enter a 5-digit US ZIP code (e.g. 32137).', phone: 'Please enter a 10-digit phone number.', email: 'Please enter a valid email address.', name: 'Please enter your name.' };
+      if (!ok) { status.textContent = first?.type === 'checkbox' ? 'Please confirm we can contact you.' : first?.type === 'radio' ? 'Please pick an option in the highlighted question.' : why[first?.name] || 'Please complete the highlighted fields.'; first?.focus({ preventScroll: false }); }
       else status.textContent = '';
       return ok;
     };
@@ -113,7 +114,7 @@
     $('[data-next]', form).addEventListener('click', () => check(steps[0]) && go(2));
     $('[data-back]', form).addEventListener('click', () => go(1));
     form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !steps[0].hidden && e.target.tagName === 'INPUT') { e.preventDefault(); $('[data-next]', form).click(); } });
-    form.addEventListener('input', (e) => e.target.classList?.remove('invalid'));
+    form.addEventListener('input', (e) => { e.target.classList?.remove('invalid'); if (e.target.name === 'zip') e.target.value = e.target.value.replace(/[^\d-]/g, ''); });
     form.addEventListener('change', (e) => e.target.closest('.q')?.classList.remove('invalid'));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
